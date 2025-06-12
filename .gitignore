@@ -1,6 +1,6 @@
 .env
-config.json
 .filecache.json
+config.json
 node_modules
 sqlite.exe
 sqlite3.exe
