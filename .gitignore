@@ -2,3 +2,7 @@
 config.json
 node_modules
 src
+sqlite.exe
+sqlite3.exe
+backup.sql
+recovered.sql

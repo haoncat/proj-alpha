@@ -11,10 +11,12 @@
   "keywords": [],
   "dependencies": {
     "better-sqlite3": "^11.10.0",
+    "chocolatey": "^0.0.1",
     "discord.js": "^14.14.1",
     "dotenv": "^16.5.0",
     "git-all": "^0.0.3",
-    "quick.db": "^9.1.7"
+    "quick.db": "^9.1.7",
+    "sqlite": "^5.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.28.0",
