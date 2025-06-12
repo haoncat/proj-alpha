@@ -188,3 +188,4 @@ process.on('uncaughtException', (err) => {
         process.exit(1);
     }
 })();
+console.log('EVENTS DIR:', fssync.readdirSync(path.resolve(__dirname, 'events')));
