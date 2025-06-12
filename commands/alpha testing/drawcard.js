@@ -1,6 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const cards = require('../../utils/cardsData.js');
-const { getBalance, addBalance, addCard, rarityWeights } = require('../../utils/economy.js');
+const { getTokens, addTokens, addCard, rarityWeights } = require('../../utils/economy.js');
 
 // Weighted random rarity function
 function weightedRandomRarity(weights) {
@@ -27,9 +27,9 @@ module.exports = {
         await interaction.deferReply({ ephemeral: false });
 
         const userId = interaction.user.id;
-        const balance = await getBalance(userId);
-        if (balance < 1) {
-            return interaction.editReply({ content: `You need at least 1 coin to draw a card. Your balance: ${balance}` });
+        const tokens = await getTokens(userId);
+        if (tokens < 1) {
+            return interaction.editReply({ content: `You need at least 1 token to draw a card. Your tokens: ${tokens}` });
         }
 
         const group = interaction.options.getString('group');
@@ -48,15 +48,15 @@ module.exports = {
             return interaction.editReply({ content: `No cards found for rarity ${rarity} in this group.` });
         }
 
-        // Deduct 1 coin
-        await addBalance(userId, -1);
+        // Deduct 1 token
+        await addTokens(userId, -1);
 
         // Draw card and add to user's collection
         const card = rarityPool[Math.floor(Math.random() * rarityPool.length)];
         await addCard(userId, card);
 
         await interaction.editReply({
-            content: `🎴 You drew: **[${card.group}] ${card.era} - ${card.name}** (Rarity ${card.rarity} ⭐)\n-1 coin (remaining: ${balance - 1})`
+            content: `🎴 You drew: **[${card.group}] ${card.era} - ${card.name}** (Rarity ${card.rarity} ⭐)\n-1 token (remaining: ${tokens - 1})`
         });
     }
 };

@@ -3,19 +3,19 @@ const economy = require('../../utils/economy');
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('balance')
-        .setDescription('Check your balance or another user\'s balance.')
+        .setName('tokens')
+        .setDescription('Check your tokens or another user\'s tokens.')
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('User to check')
                 .setRequired(false)),
     async execute(interaction) {
         const user = interaction.options.getUser('user') || interaction.user;
-        const balance = await economy.getBalance(user.id);
+        const tokens = await economy.getTokens(user.id);
 
         const embed = new EmbedBuilder()
-            .setTitle('💰 Balance')
-            .setDescription(`**${user.username}** has **${balance}** coins.`)
+            .setTitle('🪙 Tokens')
+            .setDescription(`**${user.username}** has **${tokens}** tokens.`)
             .setColor(0xFFFACD) // Light yellow
             .setThumbnail(user.displayAvatarURL());
 

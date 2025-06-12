@@ -25,12 +25,12 @@ module.exports = {
             return interaction.reply({ embeds: [embed], ephemeral: true });
         }
 
-        await economy.addBalance(userId, DAILY_AMOUNT);
+        await economy.addTokens(userId, DAILY_AMOUNT);
         await economy.setDaily(userId, now);
 
         const embed = new EmbedBuilder()
             .setTitle('🎉 Daily Reward')
-            .setDescription(`You claimed your daily reward of **💰 ${DAILY_AMOUNT} coins**!`)
+            .setDescription(`You claimed your daily reward of **🪙 ${DAILY_AMOUNT} tokens**!`)
             .setColor(0xFFFACD)
             .setThumbnail(interaction.user.displayAvatarURL());
 

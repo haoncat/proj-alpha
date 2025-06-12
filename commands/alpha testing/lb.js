@@ -14,7 +14,7 @@ module.exports = {
                 .setColor(0xFFFACD);
             return interaction.reply({ embeds: [embed] });
         }
-        let desc = top.map((u, i) => `**${i + 1}.** <@${u.userId}> — 💰 ${u.balance}`).join('\n');
+        let desc = top.map((u, i) => `**${i + 1}.** <@${u.userId}> — 🪙 ${u.tokens}`).join('\n');
         const embed = new EmbedBuilder()
             .setTitle('🏆 Leaderboard')
             .setDescription(desc)

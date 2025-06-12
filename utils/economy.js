@@ -3,13 +3,13 @@ const db = new QuickDB();
 
 const rarityWeights = { 1: 70, 2: 15, 3: 10, 4: 4, 5: 1 };
 
-// --- In-memory cache for leaderboards, stats, user cards, and balances ---
+// --- In-memory cache for leaderboards, stats, user cards, and tokens ---
 const cache = {
     leaderboard: { data: null, expires: 0 },
     collectors: { data: null, expires: 0 },
     userStats: new Map(),
     userCards: new Map(),    // userId -> { data, expires }
-    userBalances: new Map()  // userId -> { data, expires }
+    userTokens: new Map()    // userId -> { data, expires }
 };
 const CACHE_TTL = 10 * 1000; // 10 seconds
 
@@ -31,38 +31,38 @@ async function _setUserCards(userId, cards) {
     cache.userStats.delete(userId); // Invalidate stats cache
 }
 
-// --- Balance functions with caching ---
-async function getBalance(userId) {
+// --- Token functions with caching ---
+async function getTokens(userId) {
     const now = Date.now();
-    if (cache.userBalances.has(userId)) {
-        const { data, expires } = cache.userBalances.get(userId);
+    if (cache.userTokens.has(userId)) {
+        const { data, expires } = cache.userTokens.get(userId);
         if (expires > now) return data;
     }
-    const balance = (await db.get(`balance_${userId}`)) || 0;
-    cache.userBalances.set(userId, { data: balance, expires: now + CACHE_TTL });
-    return balance;
+    const tokens = (await db.get(`tokens_${userId}`)) || 0;
+    cache.userTokens.set(userId, { data: tokens, expires: now + CACHE_TTL });
+    return tokens;
 }
-async function addBalance(userId, amount) {
+async function addTokens(userId, amount) {
     if (typeof amount !== 'number' || !isFinite(amount)) return null;
-    const result = await db.add(`balance_${userId}`, amount);
-    cache.userBalances.delete(userId); // Invalidate cache
+    const result = await db.add(`tokens_${userId}`, amount);
+    cache.userTokens.delete(userId); // Invalidate cache
     cache.userStats.delete(userId);    // Invalidate stats cache
     return result;
 }
-async function setBalance(userId, amount) {
+async function setTokens(userId, amount) {
     if (typeof amount !== 'number' || !isFinite(amount)) return null;
-    const result = await db.set(`balance_${userId}`, amount);
-    cache.userBalances.delete(userId); // Invalidate cache
+    const result = await db.set(`tokens_${userId}`, amount);
+    cache.userTokens.delete(userId); // Invalidate cache
     cache.userStats.delete(userId);    // Invalidate stats cache
     return result;
 }
-async function transferBalance(fromUserId, toUserId, amount) {
+async function transferTokens(fromUserId, toUserId, amount) {
     if (amount <= 0) return false;
-    const [fromBalance, toBalance] = await Promise.all([getBalance(fromUserId), getBalance(toUserId)]);
-    if (fromBalance < amount) return false;
+    const [fromTokens, toTokens] = await Promise.all([getTokens(fromUserId), getTokens(toUserId)]);
+    if (fromTokens < amount) return false;
     await Promise.all([
-        addBalance(fromUserId, -amount),
-        addBalance(toUserId, amount)
+        addTokens(fromUserId, -amount),
+        addTokens(toUserId, amount)
     ]);
     return true;
 }
@@ -82,16 +82,16 @@ async function getLeaderboard(limit = 10) {
         return cache.leaderboard.data;
     }
     const all = await db.all();
-    const balances = all
-        .filter(entry => entry.id.startsWith('balance_'))
+    const tokens = all
+        .filter(entry => entry.id.startsWith('tokens_'))
         .map(entry => ({
-            userId: entry.id.replace('balance_', ''),
-            balance: entry.value
+            userId: entry.id.replace('tokens_', ''),
+            tokens: entry.value
         }))
-        .sort((a, b) => b.balance - a.balance)
+        .sort((a, b) => b.tokens - a.tokens)
         .slice(0, limit);
-    cache.leaderboard = { data: balances, expires: now + CACHE_TTL };
-    return balances;
+    cache.leaderboard = { data: tokens, expires: now + CACHE_TTL };
+    return tokens;
 }
 async function getTopCollectors(limit = 10) {
     const now = Date.now();
@@ -157,7 +157,7 @@ async function getUserStats(userId) {
         const { data, expires } = cache.userStats.get(userId);
         if (expires > now) return data;
     }
-    const [balance, cards] = await Promise.all([getBalance(userId), _getUserCards(userId)]);
+    const [tokens, cards] = await Promise.all([getTokens(userId), _getUserCards(userId)]);
     const cardCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     const groups = new Set();
     const eras = new Set();
@@ -168,7 +168,7 @@ async function getUserStats(userId) {
     }
     const data = {
         userId,
-        balance,
+        tokens,
         totalCards: cards.length,
         cardCounts,
         uniqueGroups: [...groups],
@@ -215,8 +215,8 @@ async function getAllUsers() {
     const all = await db.all();
     const userIds = new Set();
     all.forEach(entry => {
-        if (entry.id.startsWith('cards_') || entry.id.startsWith('balance_')) {
-            userIds.add(entry.id.replace(/^cards_|^balance_/, ''));
+        if (entry.id.startsWith('cards_') || entry.id.startsWith('tokens_')) {
+            userIds.add(entry.id.replace(/^cards_|^tokens_/, ''));
         }
     });
     return Array.from(userIds);
@@ -259,15 +259,28 @@ async function resetAllBalances() {
     await Promise.all(promises);
     cache.leaderboard = { data: null, expires: 0 };
 }
+async function resetAllTokens() {
+    const all = await db.all();
+    const promises = [];
+    all.forEach(entry => {
+        if (entry.id.startsWith('tokens_')) {
+            promises.push(db.set(entry.id, 0));
+            cache.userTokens.delete(entry.id.replace('tokens_', ''));
+            cache.userStats.delete(entry.id.replace('tokens_', ''));
+        }
+    });
+    await Promise.all(promises);
+    cache.leaderboard = { data: null, expires: 0 };
+}
 
 module.exports = {
     rarityWeights,
-    // Balance
-    getBalance,
-    addBalance,
-    setBalance,
-    transferBalance,
-    resetAllBalances,
+    // Tokens
+    getTokens,
+    addTokens,
+    setTokens,
+    transferTokens,
+    resetAllTokens,
     // Daily
     getDaily,
     setDaily,
