@@ -12,6 +12,7 @@ module.exports = {
     async execute(interaction) {
         const user = interaction.options.getUser('user') || interaction.user;
         const stats = await economy.getUserStats(user.id);
+        const favoriteGroup = await economy.getFavoriteGroup(user.id);
 
         const embed = new EmbedBuilder()
             .setTitle(`🌟 Profile: ${user.username}`)
@@ -21,7 +22,8 @@ module.exports = {
                 { name: 'Tokens', value: `🪙 ${stats.tokens}`, inline: true },
                 { name: 'Total Cards Collected', value: `${stats.totalCards}`, inline: true },
                 { name: 'Total Groups Collected', value: `${stats.uniqueGroups.length}`, inline: true },
-                { name: 'Total Eras Collected', value: `${stats.uniqueEras.length}`, inline: true }
+                { name: 'Total Eras Collected', value: `${stats.uniqueEras.length}`, inline: true },
+                { name: 'Favorite Group', value: favoriteGroup ? favoriteGroup : 'None', inline: false }
             );
 
         await interaction.reply({ embeds: [embed] });

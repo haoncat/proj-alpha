@@ -246,19 +246,6 @@ async function getCardHistory(userId) {
             addedAt: card._addedAt
         }));
 }
-async function resetAllBalances() {
-    const all = await db.all();
-    const promises = [];
-    all.forEach(entry => {
-        if (entry.id.startsWith('balance_')) {
-            promises.push(db.set(entry.id, 0));
-            cache.userBalances.delete(entry.id.replace('balance_', ''));
-            cache.userStats.delete(entry.id.replace('balance_', ''));
-        }
-    });
-    await Promise.all(promises);
-    cache.leaderboard = { data: null, expires: 0 };
-}
 async function resetAllTokens() {
     const all = await db.all();
     const promises = [];
@@ -271,6 +258,16 @@ async function resetAllTokens() {
     });
     await Promise.all(promises);
     cache.leaderboard = { data: null, expires: 0 };
+}
+
+// --- Favorite group functions ---
+async function setFavoriteGroup(userId, group) {
+    await db.set(`favorite_group_${userId}`, group);
+    cache.userStats.delete(userId); // Invalidate stats cache if needed
+}
+
+async function getFavoriteGroup(userId) {
+    return (await db.get(`favorite_group_${userId}`)) || null;
 }
 
 module.exports = {
@@ -307,5 +304,7 @@ module.exports = {
     getUniqueGroups,
     getUniqueEras,
     getUserStats,
-    getCardHistory
+    getCardHistory,
+    setFavoriteGroup,
+    getFavoriteGroup
 };
