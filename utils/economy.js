@@ -2,6 +2,21 @@ const { QuickDB } = require('quick.db');
 const db = new QuickDB();
 
 const rarityWeights = { 1: 70, 2: 15, 3: 10, 4: 4, 5: 1 };
+const rarityPrices = {
+    1: 10,
+    2: 50,
+    3: 100,
+    4: 250,
+    5: 500
+};
+
+const cardPrices = {
+    1: 20,
+    2: 100,
+    3: 200,
+    4: 500,
+    5: 1000
+};
 
 // --- In-memory cache for leaderboards, stats, user cards, and tokens ---
 const cache = {
@@ -270,8 +285,28 @@ async function getFavoriteGroup(userId) {
     return (await db.get(`favorite_group_${userId}`)) || null;
 }
 
+/**
+ * Sells a card for 50% of its price, remove from user, and add tokens
+ * Returns the sell price or null if user doesn't own the card.
+ */
+async function sellCard(userId, card) {
+    const userCards = await getCards(userId);
+    const userCardIndex = userCards.findIndex(
+        c => c.group === card.group && c.era === card.era && c.name === card.name && c.rarity === card.rarity
+    );
+    if (userCardIndex === -1) return null;
+
+    const basePrice = cardPrices[card.rarity] || 10;
+    const sellPrice = Math.floor(basePrice * 0.5);
+
+    await removeCardByDetails(userId, card);
+    await addTokens(userId, sellPrice);
+    return sellPrice;
+}
+
 module.exports = {
     rarityWeights,
+    rarityPrices,
     // Tokens
     getTokens,
     addTokens,
@@ -306,5 +341,6 @@ module.exports = {
     getUserStats,
     getCardHistory,
     setFavoriteGroup,
-    getFavoriteGroup
+    getFavoriteGroup,
+    sellCard
 };

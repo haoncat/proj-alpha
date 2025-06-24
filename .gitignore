@@ -6,3 +6,4 @@ sqlite.exe
 sqlite3.exe
 backup.sql
 recovered.sql
+json.sqlite
