@@ -304,6 +304,21 @@ async function sellCard(userId, card) {
     return sellPrice;
 }
 
+async function userOwnsCard(userId, cardId) {
+    // Example: assuming you store user cards as an array in the DB
+    const userCards = await db.get(`user_${userId}.cards`) || [];
+    return userCards.includes(cardId);
+}
+
+// --- Favorite card functions ---
+async function setFavoriteCard(userId, cardId) {
+    await db.set(`user_${userId}.favoriteCard`, cardId);
+}
+
+async function getFavoriteCard(userId) {
+    return await db.get(`user_${userId}.favoriteCard`);
+}
+
 module.exports = {
     rarityWeights,
     rarityPrices,
@@ -342,5 +357,8 @@ module.exports = {
     getCardHistory,
     setFavoriteGroup,
     getFavoriteGroup,
-    sellCard
+    sellCard,
+    userOwnsCard,
+    setFavoriteCard,
+    getFavoriteCard,
 };
