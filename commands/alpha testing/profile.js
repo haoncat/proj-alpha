@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const economy = require('../../utils/economy');
+const cardsIndex = require('../../utils/cardsIndex');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -13,7 +14,7 @@ module.exports = {
         const user = interaction.options.getUser('user') || interaction.user;
         const stats = await economy.getUserStats(user.id);
         const favoriteGroup = await economy.getFavoriteGroup(user.id);
-        const favoriteCard = await economy.getFavoriteCard(user.id);
+        const favoriteCard = await dbGetFavoriteCardReadable(user.id);
 
         const embed = new EmbedBuilder()
             .setTitle(`🌟 Profile: ${user.username}`)
@@ -31,3 +32,8 @@ module.exports = {
         await interaction.reply({ embeds: [embed] });
     }
 };
+
+async function dbGetFavoriteCardReadable(userId) {
+    // economy.getFavoriteCard already returns human-readable string per the economy helper
+    return await economy.getFavoriteCard(userId);
+}
