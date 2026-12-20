@@ -28,3 +28,4 @@
 - **Group Management Mode:** Join a fandom faction and compete in seasonal K-battles.  
 - **Trading Hub:** Safe card trades with other users via a marketplace.  
 - **Collabs & Seasonal Drops:** Limited collabs with fictional or real K-pop units.
+- **more soon...**
